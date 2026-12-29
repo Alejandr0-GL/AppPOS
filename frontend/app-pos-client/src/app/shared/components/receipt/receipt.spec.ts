@@ -6,7 +6,7 @@ import { environment } from '../../../../environments/environment';
 
 const data: ReceiptData = {
   company: { name: 'AppPOS Soluciones', nit: '901.234.567-8', address: 'Calle 45 # 12-34', phone: '+57 604 322 1188' },
-  documentTitle: 'Comprobante de venta',
+  documentTitle: 'COTIZACIÓN',
   orderNumber: 42,
   issuedAt: new Date('2026-10-30T10:15:00'),
   cashier: 'admin',
@@ -29,8 +29,7 @@ const data: ReceiptData = {
   receivedAmount: 120000,
   changeAmount: 1000,
   status: 'COMPLETED',
-  thanksMessage: '¡Gracias por su compra!',
-  policyMessage: 'Cambios dentro de los 30 días.'
+  thanksMessage: '¡Gracias por su compra!'
 };
 
 function createComponent(success = false) {
@@ -54,17 +53,21 @@ describe('ReceiptComponent', () => {
 
     expect(text).toContain('AppPOS Soluciones');
     expect(text).toContain('NIT: 901.234.567-8');
-    expect(text).toContain('Comprobante de venta');
+    expect(text).toContain('COTIZACIÓN');
     expect(text).toContain('#42');
     expect(text).toContain('Cambio de aceite');
-    // El SKU se imprime sin la etiqueta "SKU " para no consumir ancho de línea.
-    expect(text).toContain('SRV-ACEITE');
-    expect(text).not.toContain('SKU SRV-ACEITE');
+    const printed = (fixture.nativeElement as HTMLElement).querySelector('#thermal-receipt')?.textContent ?? '';
+    expect(printed).toContain('Cambio de aceite');
+    expect(printed).toContain('*');
+    expect(printed).not.toContain('SRV-ACEITE');
     expect(text).toContain('TOTAL');
-    expect(text).toContain('Recibido');
-    expect(text).toContain('Cambio');
     expect(text).toContain('¡Gracias por su compra!');
-    expect(text).toContain('Cambios dentro de los 30 días.');
+    expect(printed).not.toContain('Pago');
+    expect(printed).not.toContain('Recibido');
+    expect(printed).not.toContain('Cambio:');
+    expect(printed).not.toContain('Descuentos');
+    expect(printed).not.toContain('Documento de control interno');
+    expect(printed).not.toContain('La factura electrónica se enviará a su correo');
   });
 
   it('marca el contenedor imprimible y arranca en rollo de 58 mm sin selector visible', () => {
@@ -155,7 +158,10 @@ describe('ReceiptComponent', () => {
 
     expect(fixture.componentInstance.receivedLabel()).toBe('Pendiente');
     expect(fixture.componentInstance.changeLabel()).toBe('Pendiente');
-    expect((fixture.nativeElement as HTMLElement).querySelector('#thermal-receipt')?.textContent).toContain('Pendiente');
+    const printed = (fixture.nativeElement as HTMLElement).querySelector('#thermal-receipt')?.textContent ?? '';
+    expect(printed).toContain('PENDIENTE DE PAGO');
+    expect(printed).not.toContain('Recibido');
+    expect(printed).not.toContain('Cambio:');
   });
 
   it('no estampa estado cuando la venta está pagada', () => {

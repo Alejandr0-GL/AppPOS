@@ -248,7 +248,10 @@ namespace AppPOS.Api.Controllers
 
             try
             {
-                bool isElectronic = dto.InvoiceType?.ToUpper() == "ELECTRONIC";
+                var invoiceType = string.Equals(dto.InvoiceType, "ELECTRONIC", StringComparison.OrdinalIgnoreCase)
+                    ? "ELECTRONIC"
+                    : "POS";
+                bool isElectronic = invoiceType == "ELECTRONIC";
 
                 // INV-01: "a nombre de" quién sale la factura. El cliente guardado es opcional (sólo los
                 // frecuentes están en Clientes); si no se envía, la venta queda en "Consumidor Final"
@@ -442,7 +445,7 @@ namespace AppPOS.Api.Controllers
                     string? taxName = null;
 
                     // INV-01: el impuesto del producto (normalmente IVA) se cobra SÓLO en factura
-                    // electrónica, encima del precio. En factura de venta se cobra el precio y ya.
+                    // electrónica, encima del precio. En comprobante interno se cobra el precio y ya.
                     // Los ítems "Otros" nunca llevan impuesto. El impuesto no es ganancia: la
                     // comisión y la ganancia se calculan sobre el precio sin impuesto.
                     if (isElectronic && !product.IsOpenItem && product.Tax != null && product.Tax.Percentage > 0m)
@@ -537,7 +540,7 @@ namespace AppPOS.Api.Controllers
                     PaymentMethod = paymentMethod,
                     ReceivedAmount = receivedAmount,
                     ChangeAmount = changeAmount,
-                    InvoiceType = dto.InvoiceType?.ToUpper() == "ELECTRONIC" ? "ELECTRONIC" : "POS",
+                    InvoiceType = invoiceType,
                     // POS-06: las ventas a crédito quedan PENDING hasta que se registre el pago.
                     // El resto se registra COMPLETED y puede cancelarse desde el historial.
                     Status = isCreditPayment ? "PENDING" : "COMPLETED",
@@ -561,7 +564,7 @@ namespace AppPOS.Api.Controllers
                             detail.ProductId,
                             dto.SectionId,
                             detail.Quantity,
-                            $"Venta ({dto.InvoiceType}) - Orden #{order.OrderId}"
+                            $"Venta ({invoiceType}) - Orden #{order.OrderId}"
                         );
                     }
                 }
@@ -574,7 +577,7 @@ namespace AppPOS.Api.Controllers
                     message = "Venta procesada con éxito",
                     orderId = order.OrderId,
                     status = order.Status,
-                    invoiceType = dto.InvoiceType,
+                    invoiceType = order.InvoiceType,
                     paymentMethod = order.PaymentMethod,
                     totalAmount = grandTotal,
                     receivedAmount,

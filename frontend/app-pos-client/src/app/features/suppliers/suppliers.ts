@@ -13,7 +13,6 @@ import { SuppliersService } from './services/suppliers.service';
     <section class="space-y-4 p-4 md:p-6">
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Proveedores</p>
           <h2 class="text-2xl font-black text-slate-900">Gestión de proveedores</h2>
           <p class="text-sm text-slate-500">Administra los proveedores usados en las compras de mercadería.</p>
         </div>

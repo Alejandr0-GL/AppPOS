@@ -293,7 +293,7 @@ interface QuickCustomerForm {
               (click)="setInvoiceType('POS')"
               [attr.aria-pressed]="invoiceType() === 'POS'"
               [class]="toggleButtonClass(invoiceType() === 'POS', 'text-xs')">
-              Factura de venta
+              Comprobante Interno
             </button>
             <button
               type="button"
@@ -536,7 +536,7 @@ export class PosComponent implements OnInit {
 
   /**
    * INV-01: desglose del impuesto por tarifa. Sólo hay impuesto en factura electrónica
-   * (misma regla y redondeo que el servidor); en factura de venta queda vacío.
+   * (misma regla y redondeo que el servidor); en comprobante interno queda vacío.
    */
   cartTaxBreakdown = computed(() => {
     const invoiceType = this.invoiceType();

@@ -9,7 +9,7 @@ const receipt: ReceiptData = {
     phone: '+57 604 322 1188',
     email: 'ventas@apppos.local'
   },
-  documentTitle: 'Comprobante de venta',
+  documentTitle: 'COTIZACIÓN',
   orderNumber: 42,
   issuedAt: new Date('2026-10-30T10:15:00'),
   cashier: 'admin',
@@ -32,8 +32,7 @@ const receipt: ReceiptData = {
   receivedAmount: 120000,
   changeAmount: 1000,
   status: 'COMPLETED',
-  thanksMessage: '¡Gracias por su compra!',
-  policyMessage: ''
+  thanksMessage: '¡Gracias por su compra!'
 };
 
 function contains(haystack: Uint8Array, needle: number[]): boolean {
@@ -111,10 +110,11 @@ describe('escpos-print.service', () => {
     expect(text).toContain('AppPOS Soluciones');
     expect(text).toContain('#42');
     expect(text).toContain('Cambio de aceite');
-    expect(text).toContain('SRV-ACEITE');
+    expect(text).not.toContain('SRV-ACEITE');
     expect(text).toContain('TOTAL');
     expect(text).toContain('119.000');
-    expect(text).toContain('Efectivo');
+    expect(text).toContain('COTIZACION');
+    expect(text).not.toContain('Efectivo');
   });
 
   it('genera un buffer binario con comandos y sin caracteres fuera de ASCII', () => {
@@ -126,7 +126,7 @@ describe('escpos-print.service', () => {
     expect(Array.from(bytes).every(byte => byte <= 0x7e)).toBe(true);
   });
 
-  it('estampa PENDIENTE DE PAGO en las ventas a crédito (POS-06)', () => {
+  it('estampa PENDIENTE DE PAGO sin imprimir líneas de pago en el ticket (POS-06)', () => {
     const pending: ReceiptData = {
       ...receipt,
       status: 'PENDING',
@@ -138,9 +138,10 @@ describe('escpos-print.service', () => {
     const text = printableText(buildEscPosReceipt(pending, '58mm'));
 
     expect(text).toContain('PENDIENTE DE PAGO');
-    expect(text).toContain('Credito (pendiente)');
-    expect(text).toMatch(/Recibido:\s+Pendiente/);
-    expect(text).toMatch(/Cambio:\s+Pendiente/);
+    expect(text).not.toContain('Credito (pendiente)');
+    expect(text).not.toContain('Recibido:');
+    expect(text).not.toContain('Cambio:');
+    expect(text).not.toContain('Pago:');
   });
 
   it('INV-01: factura electrónica imprime el IVA por tarifa', () => {
@@ -171,14 +172,24 @@ describe('escpos-print.service', () => {
     expect(text).toMatch(/Subtotal:\s+\$ 100\.000/);
   });
 
-  it('imprime recibido y cambio reales cuando la venta a crédito ya fue pagada', () => {
+  it('no imprime datos del pago cuando la venta a crédito ya fue pagada', () => {
     const paid: ReceiptData = { ...receipt, status: 'PAID', receivedAmount: 120000, changeAmount: 1000 };
 
     const text = printableText(buildEscPosReceipt(paid, '58mm'));
 
     expect(text).not.toContain('Pendiente');
-    expect(text).not.toContain('PENDIENTE DE PAGO');
-    expect(text).toMatch(/Recibido:\s+\$ 120\.000/);
-    expect(text).toMatch(/Cambio:\s+\$ 1\.000/);
+    expect(text).not.toContain('Recibido:');
+    expect(text).not.toContain('Cambio:');
+    expect(text).not.toContain('Pago:');
+  });
+
+  it('marca con asterisco los ítems gravados y omite SKU y descuentos en cero', () => {
+    const text = printableText(buildEscPosReceipt(receipt, '58mm'));
+
+    expect(text).toContain('Cambio de aceite *');
+    expect(text).not.toContain('SRV-ACEITE');
+    expect(text).not.toContain('Descuentos:');
+    expect(text).not.toContain('+ IVA 19%');
+    expect(text).toMatch(/Cliente:\s+Juan Perez/);
   });
 });

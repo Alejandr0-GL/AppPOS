@@ -195,8 +195,7 @@ type ReceiptPaper = '58' | '80';
           </section>
 
           <section class="mt-2 border-t border-dashed border-black pt-1">
-            <p class="font-bold uppercase">Cliente</p>
-            <p class="uppercase">{{ data().customerName }}</p>
+            <div class="flex justify-between gap-2"><span class="receipt-summary-label">Cliente:</span><span class="text-right uppercase">{{ data().customerName }}</span></div>
             <div class="flex justify-between gap-2">
               <span>{{ data().customerDocumentType }}</span>
               <span>{{ data().customerDocumentNumber }}</span>
@@ -224,11 +223,8 @@ type ReceiptPaper = '58' | '80';
                   <td class="py-0.5 align-top">{{ item.quantity }}</td>
                   <td class="py-0.5 align-top uppercase">
                     {{ item.name }}
-                    @if (item.sku) {
-                      <span class="receipt-sku block text-[10px] normal-case text-slate-500">{{ item.sku }}</span>
-                    }
-                    @if (data().showTax && item.taxLabel) {
-                      <span class="block text-[10px] normal-case">+ {{ item.taxLabel }}</span>
+                    @if (item.taxAmount > 0) {
+                      *
                     }
                   </td>
                   <td class="whitespace-nowrap py-0.5 text-right align-top">{{ money(item.unitPrice) }}</td>
@@ -248,17 +244,13 @@ type ReceiptPaper = '58' | '80';
                 <div class="flex justify-between gap-2"><span class="receipt-summary-label">IVA</span><span>{{ money(0) }}</span></div>
               }
             }
-            <div class="flex justify-between gap-2"><span class="receipt-summary-label">Descuentos</span><span>{{ money(data().discount) }}</span></div>
+            @if (data().discount > 0) {
+              <div class="flex justify-between gap-2"><span class="receipt-summary-label">Descuentos</span><span>{{ money(data().discount) }}</span></div>
+            }
             <div class="mt-1 flex justify-between gap-2 border-t border-black pt-1 text-[14px] font-black">
               <span>TOTAL</span>
               <span>{{ money(data().total) }}</span>
             </div>
-          </section>
-
-          <section class="mt-2 border-t border-dashed border-black pt-1">
-            <div class="flex justify-between gap-2"><span class="receipt-summary-label">Pago</span><span class="font-bold uppercase">{{ data().paymentMethod }}</span></div>
-            <div class="flex justify-between gap-2"><span class="receipt-summary-label">Recibido</span><span>{{ receivedLabel() }}</span></div>
-            <div class="flex justify-between gap-2"><span class="receipt-summary-label">Cambio</span><span>{{ changeLabel() }}</span></div>
           </section>
 
           @if (statusStamp()) {
@@ -267,10 +259,6 @@ type ReceiptPaper = '58' | '80';
 
           <footer class="mt-2 border-t border-dashed border-black pt-2 text-center">
             <p class="font-bold">{{ data().thanksMessage }}</p>
-            <p class="receipt-footnote mt-1 text-[10px] leading-snug">{{ data().policyMessage }}</p>
-            @if (data().legalNotice) {
-              <p class="mt-2 border-y border-dashed border-black py-1 text-[10px] font-bold leading-snug">{{ data().legalNotice }}</p>
-            }
             <p class="receipt-footnote mt-2 text-[10px]">Impreso: {{ printedAt() | date:'dd/MM/yyyy HH:mm' }}</p>
             <p class="receipt-footnote text-[10px]">{{ data().company.name }}</p>
           </footer>

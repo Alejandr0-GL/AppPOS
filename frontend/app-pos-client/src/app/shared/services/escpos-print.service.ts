@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { ReceiptData } from '../models/receipt.models';
-import { receiptChangeLabel, receiptReceivedLabel, receiptStatusStamp } from '../utils/receipt.mapper';
+import { receiptStatusStamp } from '../utils/receipt.mapper';
 
 export type EscPosPaperWidth = '58mm' | '80mm';
 
@@ -187,21 +187,20 @@ export function buildReceiptLines(data: ReceiptData, paperWidth: EscPosPaperWidt
   push(separator);
 
   // Cliente
-  pushWrapped(`Cliente: ${data.customerName}`);
+  const customerNameLines = wrapText(data.customerName, Math.max(1, width - 'Cliente:'.length - 1));
+  push(columns('Cliente:', customerNameLines[0] ?? '', width));
+  for (const line of customerNameLines.slice(1)) push(`        ${line}`);
   push(columns(data.customerDocumentType, data.customerDocumentNumber, width));
   if (data.customerAddress) pushWrapped(`Dir: ${data.customerAddress}`);
   if (data.customerPhone) push(columns('Tel:', data.customerPhone, width));
   push(separator);
 
-  // Ítems: descripción (con SKU) + cantidad x precio unitario + subtotal
+  // Ítems: descripción + cantidad x precio unitario + subtotal
   push(columns('CANT DESCRIPCION', 'VALOR', width), { bold: true });
   push(separator);
   for (const item of data.items) {
-    pushWrapped(item.name);
-    if (item.sku) push(`  ${item.sku}`);
+    pushWrapped(`${item.name}${item.taxAmount > 0 ? ' *' : ''}`);
     push(columns(`  ${item.quantity} x ${money(item.unitPrice)}`, money(item.subtotal), width));
-    // INV-01: en factura electrónica cada línea indica el impuesto que lleva.
-    if (data.showTax && item.taxLabel) push(`  + ${item.taxLabel}`);
   }
   push(separator);
 
@@ -216,7 +215,7 @@ export function buildReceiptLines(data: ReceiptData, paperWidth: EscPosPaperWidt
       push(columns(`${tax.label}:`, money(tax.amount), width));
     }
   }
-  push(columns('Descuentos:', money(data.discount), width));
+  if (data.discount > 0) push(columns('Descuentos:', money(data.discount), width));
   push(separator);
   const totalFitsBig = `TOTAL ${money(data.total)}`.length <= bigWidth;
   push(
@@ -225,19 +224,12 @@ export function buildReceiptLines(data: ReceiptData, paperWidth: EscPosPaperWidt
   );
   push(separator);
 
-  // Pago
-  push(columns('Pago:', data.paymentMethod, width));
-  push(columns('Recibido:', receiptReceivedLabel(data, money), width));
-  push(columns('Cambio:', receiptChangeLabel(data, money), width));
-
   const statusStamp = receiptStatusStamp(data.status);
   if (statusStamp) push(statusStamp, { bold: true, align: 'center' });
   push(separator);
 
   // Pie
   pushWrapped(data.thanksMessage, { bold: true, align: 'center' });
-  pushWrapped(data.policyMessage, { align: 'center' });
-  if (data.legalNotice) pushWrapped(data.legalNotice, { bold: true, align: 'center' });
   push(`Impreso: ${formatDateTime(new Date())}`, { align: 'center' });
   push(truncate(data.company.name, width), { align: 'center' });
 

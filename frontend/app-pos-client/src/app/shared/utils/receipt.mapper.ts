@@ -20,8 +20,7 @@ const STATUS_LABELS: Record<string, string> = {
   COMPLETED: 'Completada',
   PAID: 'Pagada',
   PENDING: 'Pendiente de pago',
-  CANCELLED: 'Anulada',
-  PENDING_ELECTRONIC: 'Pendiente de envío'
+  CANCELLED: 'Anulada'
 };
 
 const DOCUMENT_TYPE_LABELS: Record<string, string> = {
@@ -42,15 +41,10 @@ function isElectronicInvoice(invoiceType?: string | null): boolean {
 }
 
 /**
- * Todo lo que imprime Neptuno POS es un comprobante de control interno (no es factura ante la DIAN):
- * la factura electrónica real se emite en otro software. El tipo sólo cambia la leyenda y el IVA.
+ * La cotización térmica es la misma para ambos tipos; el tipo sólo determina si se calcula IVA.
  */
 export function documentTypeLabel(_invoiceType?: string | null): string {
-  return 'Comprobante de venta';
-}
-
-function legalNoticeFor(invoiceType?: string | null): string {
-  return isElectronicInvoice(invoiceType) ? RECEIPT_MESSAGES.electronicNotice : RECEIPT_MESSAGES.internalNotice;
+  return 'COTIZACIÓN';
 }
 
 export function customerDocumentTypeLabel(documentType?: string | null): string {
@@ -64,6 +58,14 @@ export function statusLabel(status?: string | null): string {
   if (!status) return 'Sin estado';
   const key = status.trim().toUpperCase();
   return STATUS_LABELS[key] ?? status;
+}
+
+/** Convierte estados heredados de envío electrónico al estado real de pago. */
+export function normalizeOrderStatus(status?: string | null, paymentMethod?: string | null): string {
+  const key = (status ?? '').trim().toUpperCase();
+  if (key !== 'PENDING_ELECTRONIC') return key;
+  const method = (paymentMethod ?? '').trim().toUpperCase();
+  return ['CREDIT', 'CREDITO', 'PENDING'].includes(method) ? 'PENDING' : 'COMPLETED';
 }
 
 /** ¿La orden está pendiente de pago (venta a crédito)? */
@@ -149,9 +151,7 @@ export function buildReceiptData(order: Order): ReceiptData {
     paymentMethod: paymentMethodLabel(order.paymentMethod),
     receivedAmount: order.receivedAmount ?? null,
     changeAmount: order.changeAmount ?? null,
-    status: order.status,
+    status: normalizeOrderStatus(order.status, order.paymentMethod),
     thanksMessage: RECEIPT_MESSAGES.thanks,
-    policyMessage: RECEIPT_MESSAGES.policy,
-    legalNotice: legalNoticeFor(order.invoiceType)
   };
 }

@@ -4,6 +4,7 @@ import {
   buildReceiptData,
   documentTypeLabel,
   isPendingPayment,
+  normalizeOrderStatus,
   paymentMethodLabel,
   receiptChangeLabel,
   receiptReceivedLabel,
@@ -58,7 +59,7 @@ describe('receipt.mapper', () => {
 
     expect(receipt.company.name).toBe(COMPANY_INFO.name);
     expect(receipt.company.nit).toBe(COMPANY_INFO.nit);
-    expect(receipt.documentTitle).toBe('Comprobante de venta');
+    expect(receipt.documentTitle).toBe('COTIZACIÓN');
     expect(receipt.orderNumber).toBe(42);
     expect(receipt.cashier).toBe('admin');
     expect(receipt.sectionName).toBe('Lubricentro');
@@ -107,14 +108,12 @@ describe('receipt.mapper', () => {
     expect(receipt.items[1].taxLabel).toBeNull();
   });
 
-  it('el comprobante para factura electrónica y el de venta llevan su leyenda de control interno', () => {
+  it('ambos tipos de documento imprimen la cotización', () => {
     const electronic = buildReceiptData(createOrder({ invoiceType: 'ELECTRONIC' }));
     const pos = buildReceiptData(createOrder({ invoiceType: 'POS' }));
 
-    expect(electronic.documentTitle).toBe('Comprobante de venta');
-    expect(electronic.legalNotice).toContain('No válido como factura');
-    expect(pos.documentTitle).toBe('Comprobante de venta');
-    expect(pos.legalNotice).toBe('Documento de control interno – No válido como factura.');
+    expect(electronic.documentTitle).toBe('COTIZACIÓN');
+    expect(pos.documentTitle).toBe('COTIZACIÓN');
   });
 
   it('INV-01: factura de venta sin impuesto no muestra IVA', () => {
@@ -172,9 +171,9 @@ describe('receipt.mapper', () => {
   });
 
   it('traduce el tipo de comprobante y el método de pago', () => {
-    expect(documentTypeLabel('ELECTRONIC')).toBe('Comprobante de venta');
-    expect(documentTypeLabel('POS')).toBe('Comprobante de venta');
-    expect(documentTypeLabel(undefined)).toBe('Comprobante de venta');
+    expect(documentTypeLabel('ELECTRONIC')).toBe('COTIZACIÓN');
+    expect(documentTypeLabel('POS')).toBe('COTIZACIÓN');
+    expect(documentTypeLabel(undefined)).toBe('COTIZACIÓN');
     expect(paymentMethodLabel('CASH')).toBe('Efectivo');
     expect(paymentMethodLabel('transfer')).toBe('Transferencia');
     expect(paymentMethodLabel('CREDIT')).toBe('Crédito (pendiente)');
@@ -194,6 +193,12 @@ describe('receipt.mapper', () => {
     expect(isPendingPayment('pending')).toBe(true);
     expect(isPendingPayment('PAID')).toBe(false);
     expect(isPendingPayment(null)).toBe(false);
+  });
+
+  it('normaliza el estado electrónico heredado al estado de pago', () => {
+    expect(normalizeOrderStatus('PENDING_ELECTRONIC', 'CREDIT')).toBe('PENDING');
+    expect(normalizeOrderStatus('PENDING_ELECTRONIC', 'CASH')).toBe('COMPLETED');
+    expect(statusLabel(normalizeOrderStatus('PENDING_ELECTRONIC', 'CASH'))).toBe('Completada');
   });
 
   it('estampa el estado solo cuando la venta está pendiente o anulada', () => {

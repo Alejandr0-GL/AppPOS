@@ -51,7 +51,7 @@ interface ExpenseForm {
           <p class="text-sm text-slate-500">Registra los egresos y separa los gastos del negocio de los gastos personales / familiares.</p>
         </div>
         <button type="button" (click)="openForm()" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-indigo-700">
-          + Nuevo gasto
+          Nuevo gasto
         </button>
       </header>
 

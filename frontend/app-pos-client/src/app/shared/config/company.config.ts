@@ -23,11 +23,5 @@ export const COMPANY_INFO: CompanyInfo = {
 
 /** Mensajes del pie del recibo: agradecimiento y política de cambios/garantía. */
 export const RECEIPT_MESSAGES = {
-  thanks: '¡Gracias por su compra!',
-  policy:
-    '',
-  /** Leyendas del pie: todo comprobante de Neptuno POS es de control interno (no es factura ante la DIAN). */
-  internalNotice: 'Documento de control interno – No válido como factura.',
-  /** Venta marcada para factura electrónica: la factura real se emite en otro software y llega al correo. */
-  electronicNotice:'Documento de control interno – No válido como factura. La factura electrónica se enviará a su correo.'
+  thanks: '¡Gracias por su compra!'
 };

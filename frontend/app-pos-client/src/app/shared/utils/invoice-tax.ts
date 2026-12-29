@@ -1,6 +1,6 @@
 /**
  * INV-01 · Impuestos según el tipo de factura.
- * - Factura de venta (POS): se cobra el precio del producto y ya (sin impuesto, aunque lo tenga).
+ * - Comprobante Interno (POS): se cobra el precio del producto y ya (sin impuesto, aunque lo tenga).
  * - Factura electrónica: se suma el impuesto del producto (normalmente IVA) encima del precio.
  * - Los ítems "Otros" nunca llevan impuesto.
  * Debe coincidir con OrdersController.CreateOrder (mismo redondeo a 2 decimales).
